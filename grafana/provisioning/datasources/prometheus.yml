@@ -6,3 +6,7 @@ datasources:
     access: proxy
     url: http://prometheus:9090
     isDefault: true
+    basicAuth: true
+    basicAuthUser: admin
+    secureJsonData:
+      basicAuthPassword: $PROMETHEUS_PASSWORD

@@ -20,6 +20,10 @@ scrape_configs:
     static_configs:
       - targets: ["node-exporter:9100"]
 
+  # Auto-scrape: Prometheus exige basic auth (el archivo lo genera prometheus-auth)
   - job_name: prometheus
+    basic_auth:
+      username: admin
+      password_file: /etc/prometheus/auth/password
     static_configs:
       - targets: ["localhost:9090"]

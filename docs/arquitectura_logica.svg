@@ -155,8 +155,8 @@
   <text x="1087" y="768" class="t c">Grafana</text>
   <text x="1087" y="792" class="s c">tablero en tiempo real</text>
   <text x="1087" y="814" class="s c">métricas, alertas y logs</text>
-  <text x="1087" y="846" class="xs c">acceso solo desde la IP</text>
-  <text x="1087" y="864" class="xs c">del administrador (:3000)</text>
+  <text x="1087" y="846" class="xs c">acceso con usuario y</text>
+  <text x="1087" y="864" class="xs c">contraseña (:3000)</text>
 
   <rect x="1290" y="760" width="120" height="110" rx="10" class="box" stroke="#7c3aed"/>
   <text x="1350" y="790" class="t c">Loki</text>

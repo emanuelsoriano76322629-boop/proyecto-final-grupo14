@@ -127,12 +127,43 @@ services:
     restart: unless-stopped
     networks: [monitoreo]
 
+  # Un solo uso: genera en el volumen promauth el web.yml (basic auth con hash bcrypt) y el archivo
+  # "password" (texto plano, para el auto-scrape de Prometheus). Usuario fijo: admin
+  prometheus-auth:
+    image: httpd:2.4.62-alpine
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        HASH=$$(htpasswd -nbBC 10 admin "$$PROMETHEUS_PASSWORD" | cut -d: -f2)
+        printf "basic_auth_users:\n  admin: '%s'\n" "$$HASH" > /auth/web.yml
+        printf '%s' "$$PROMETHEUS_PASSWORD" > /auth/password
+        chmod 755 /auth
+        chmod 644 /auth/web.yml /auth/password
+    environment:
+      PROMETHEUS_PASSWORD: ${PROMETHEUS_PASSWORD:-admin12345}
+    volumes:
+      - promauth:/auth
+    restart: "no"
+    networks: [monitoreo]
+
   prometheus:
     image: prom/prometheus:v2.53.0
+    # Flags por defecto de la imagen + --web.config.file (basic auth)
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.console.libraries=/usr/share/prometheus/console_libraries
+      - --web.console.templates=/usr/share/prometheus/consoles
+      - --web.config.file=/etc/prometheus/auth/web.yml
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/alertas.yml:/etc/prometheus/alertas.yml:ro
       - promdata:/prometheus
+      - promauth:/etc/prometheus/auth:ro
+    depends_on:
+      prometheus-auth:
+        condition: service_completed_successfully
     ports:
       - "9090:9090"
     deploy:
@@ -181,6 +212,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin12345}
+      PROMETHEUS_PASSWORD: ${PROMETHEUS_PASSWORD:-admin12345}   # la usa el datasource provisionado
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
@@ -218,5 +250,6 @@ volumes:
   mysqldata:
   uploads:
   promdata:
+  promauth:
   grafdata:
   lokidata:

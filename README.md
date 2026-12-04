@@ -35,7 +35,7 @@ docker compose ps           # app x2 deben quedar "healthy" (~1 min)
 |---|---|
 | App (vía Nginx) | http://localhost |
 | Grafana (admin / `GRAFANA_PASSWORD`, por defecto `admin12345`) | http://localhost:3000 |
-| Prometheus | http://localhost:9090 |
+| Prometheus (usuario `admin` / `PROMETHEUS_PASSWORD`, por defecto `admin12345`) | http://localhost:9090 |
 
 Los logs de todos los contenedores (Alloy -> Loki, 7 días) se ven en Grafana: tablero "StepMatch - Servicios Cloud", fila **Logs**, o Explore -> Loki (`{service="app"}`).
 
@@ -76,7 +76,7 @@ Desplegado en **Azure for Students**, región **Chile Central** (`chilecentral`)
 |---|---|
 | VM | `vm-grupo14` · Standard_B2s_v2 (2 vCPU, 8 GiB) · Ubuntu 24.04 LTS · disco 30 GB Standard HDD |
 | IP pública / DNS | estática · `stepmatch-grupo14.chilecentral.cloudapp.azure.com` |
-| Firewall (NSG) | 80 abierto a Internet; 22, 3000 y 9090 solo desde la IP del administrador |
+| Firewall (NSG) | 80 abierto a Internet; 22, 3000 y 9090 abiertos pero protegidos: SSH solo con llave, Grafana y Prometheus con usuario y contraseña |
 | Software | Docker Engine 29 + Compose 2.40 (paquetes de Ubuntu) |
 
 Creación (Azure Cloud Shell):
@@ -89,7 +89,8 @@ az vm create -g rg-grupo14 -n vm-grupo14 -l chilecentral --image Ubuntu2404 --si
 az network nsg rule create -g rg-grupo14 --nsg-name vm-grupo14NSG -n web-publica --priority 100 \
   --protocol Tcp --destination-port-ranges 80 --access Allow
 az network nsg rule create -g rg-grupo14 --nsg-name vm-grupo14NSG -n admin-solo-mi-ip --priority 110 \
-  --protocol Tcp --source-address-prefixes <IP-admin>/32 --destination-port-ranges 22 3000 9090 --access Allow
+  --protocol Tcp --source-address-prefixes '*' --destination-port-ranges 22 3000 9090 --access Allow
+# (al inicio se limitó a <IP-admin>/32, pero la IP cambia con cada red; la protección quedó en la llave y las contraseñas)
 az network public-ip update -g rg-grupo14 -n vm-grupo14PublicIP --dns-name stepmatch-grupo14
 ```
 

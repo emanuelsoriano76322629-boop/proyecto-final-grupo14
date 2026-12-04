@@ -35,7 +35,7 @@
   <circle cx="120" cy="628" r="13" fill="#94a3b8"/>
   <rect x="104" y="645" width="32" height="22" rx="11" fill="#94a3b8"/>
   <text x="120" y="690" class="t c">Equipo administrador</text>
-  <text x="120" y="710" class="xs c">(IP autorizada)</text>
+  <text x="120" y="710" class="xs c">(llave SSH y contraseñas)</text>
   <text x="120" y="748" class="lbl c">SSH :22</text>
   <text x="120" y="765" class="lbl c">Grafana :3000 · Prometheus :9090</text>
 
@@ -61,7 +61,7 @@
   <text x="455" y="470" class="xs c" font-weight="700">prioridad · puerto · origen · acción</text>
   <text x="455" y="497" class="s c">100 · TCP 80 · Internet · Permitir</text>
   <text x="455" y="522" class="s c">110 · TCP 22, 3000, 9090 ·</text>
-  <text x="455" y="540" class="s c">solo IP del administrador · Permitir</text>
+  <text x="455" y="540" class="s c">cualquier origen, con llave o clave · Permitir</text>
   <text x="455" y="567" class="s c">65500 · todo lo demás · Denegar</text>
   <text x="455" y="600" class="xs c">MySQL (3306) y Redis (6379)</text>
   <text x="455" y="618" class="xs c">nunca se exponen a internet</text>
@@ -134,7 +134,7 @@
   <text x="1231" y="720" class="chip c">loki · logs</text>
   <rect x="1312" y="692" width="135" height="46" rx="8" fill="#fff" stroke="#7c3aed"/>
   <text x="1379" y="720" class="chip c">alloy · recolector</text>
-  <text x="720" y="766" class="xs">Puertos publicados: 3000 (Grafana) y 9090 (Prometheus), filtrados por el firewall</text>
+  <text x="720" y="766" class="xs">Puertos publicados: 3000 (Grafana) y 9090 (Prometheus), ambos protegidos con usuario y contraseña</text>
 
   <!-- Volúmenes -->
   <rect x="705" y="800" width="755" height="95" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
