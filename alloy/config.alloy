@@ -1,0 +1,38 @@
+// Alloy: lee los logs de los contenedores del proyecto y los envía a Loki.
+
+// Descubre los contenedores por el socket de Docker (montado solo lectura)
+discovery.docker "contenedores" {
+  host = "unix:///var/run/docker.sock"
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=grupo14"]
+  }
+}
+
+// Etiquetas: service (servicio de compose) y container (nombre sin la barra inicial)
+discovery.relabel "etiquetas" {
+  targets = discovery.docker.contenedores.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "logs" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.etiquetas.output
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

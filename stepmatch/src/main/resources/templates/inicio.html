@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StepMatch · Compra solo la zapatilla que necesitas</title>
+  <meta name="description" content="StepMatch conecta a personas que usan una sola zapatilla, por amputación o discapacidad, con su pareja: alguien de la misma talla que usa el pie contrario.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23E5483D'/%3E%3Crect x='8' y='7' width='7.5' height='17' rx='3.75' fill='%23fff'/%3E%3Crect x='18.5' y='10' width='7.5' height='17' rx='3.75' fill='%23FFD3CC'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../static/css/bootstrap.min.css" th:href="@{/css/bootstrap.min.css}">
+  <link rel="stylesheet" href="../static/css/bootstrap-icons.min.css" th:href="@{/css/bootstrap-icons.min.css}">
+  <link rel="stylesheet" href="../static/css/stepmatch.css" th:href="@{/css/stepmatch.css}">
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="sm-shoe" viewBox="0 0 120 56">
+    <path d="M12 42V20c0-4 3-6.5 7-5.6l11 2.6c5 1.2 9-1.6 12-6.6 1.8-3 6-3.2 8-.2 6 9 18 15 35 18.4 13 2.6 22 6.6 22 13.4V42z" fill="currentColor"/>
+    <path d="M8 42h106a4 4 0 0 1 0 8H12a4 4 0 0 1-4-4z" fill="#fff" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M48 20l8-3M53 25l8-3M58 30l8-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+    <path d="M72 36c10-1 22-1 34 1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+</svg>
+
+<nav class="navbar navbar-expand-lg sticky-top sm-navbar" th:replace="~{fragmentos :: navbar('inicio')}">
+  <div class="container">
+    <a class="navbar-brand sm-brand" href="inicio.html">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#E5483D"/><rect x="8" y="7" width="7.5" height="17" rx="3.75" fill="#fff"/><rect x="18.5" y="10" width="7.5" height="17" rx="3.75" fill="#FFD3CC"/></svg>
+      <span>Step<b>Match</b></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#smNav" aria-controls="smNav" aria-expanded="false" aria-label="Abrir menú">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="smNav">
+      <ul class="navbar-nav mx-auto gap-lg-1">
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="inicio.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="zapatillas/lista.html">Catálogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="zapatillas/buscar.html">Buscar mi pareja</a></li>
+        <li class="nav-item"><a class="nav-link" href="#como-funciona">¿Cómo funciona?</a></li>
+      </ul>
+      <div class="d-flex gap-2 sm-nav-cta">
+        <a class="btn btn-ghost" href="login.html">Ingresar</a>
+        <a class="btn btn-primary" href="zapatillas/nueva.html"><i class="bi bi-plus-lg me-1"></i>Publicar zapatilla</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="sm-hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="sm-eyebrow mb-3"><i class="bi bi-universal-access"></i> Inclusión y economía colaborativa</span>
+          <h1 class="sm-display mb-4">Encuentra la pareja <em>de tu zapatilla.</em></h1>
+          <p class="sm-lead mb-4" style="max-width: 34rem;">
+            Si usas una sola zapatilla por una amputación o una discapacidad, igual tienes que comprar el par completo.
+            En StepMatch publicas la que no usas y encuentras a tu pareja: alguien de tu misma talla que usa el pie contrario.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="zapatillas/buscar.html" th:href="@{/zapatillas/buscar}" class="btn btn-primary btn-lg">Buscar mi pareja <i class="bi bi-arrow-right ms-1"></i></a>
+            <a href="zapatillas/nueva.html" th:href="@{/zapatillas/nueva}" class="btn btn-light btn-lg">Publicar la que no uso</a>
+          </div>
+          <div class="sm-hero-proof mb-3">
+            <span><i class="bi bi-check-circle-fill"></i>Para quien usa una sola zapatilla</span>
+            <span><i class="bi bi-check-circle-fill"></i>Misma talla, pie contrario</span>
+            <span><i class="bi bi-check-circle-fill"></i>15 % menos si esperas tu pareja</span>
+          </div>
+          <button type="button" class="btn btn-link p-0 fw-semibold text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalTallas">
+            <i class="bi bi-rulers me-1"></i>¿No sabes tu talla exacta? Mide tus pies en 2 minutos
+          </button>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="sm-match" aria-label="Ejemplo de cómo se forma una pareja en StepMatch">
+            <span class="sm-float-chip is-top"><i class="bi bi-people"></i> Así se forma una pareja</span>
+            <div class="sm-match-head">
+              <div>
+                <div class="small text-muted fw-semibold mb-1">Dos personas, un mismo par</div>
+                <div class="sm-feet">
+                  <span class="sm-badge is-left">Pie izquierdo</span>
+                  <span class="sm-badge is-right">Pie derecho</span>
+                </div>
+              </div>
+              <span class="sm-badge is-ok"><span class="sm-dot"></span> Misma talla</span>
+            </div>
+            <div class="sm-match-pair">
+              <div class="sm-shoe-tile is-left">
+                <svg class="sm-shoe is-left" viewBox="0 0 120 56" aria-hidden="true"><use href="#sm-shoe"/></svg>
+                <div class="sm-shoe-name">Carlos usa la izquierda</div>
+                <div class="sm-shoe-meta">Talla 41 · le sobra la derecha</div>
+              </div>
+              <span class="sm-link-dot" aria-hidden="true"><i class="bi bi-link-45deg"></i></span>
+              <div class="sm-shoe-tile is-right">
+                <svg class="sm-shoe" viewBox="0 0 120 56" aria-hidden="true"><use href="#sm-shoe"/></svg>
+                <div class="sm-shoe-name">Lucía usa la derecha</div>
+                <div class="sm-shoe-meta">Talla 41 · le sobra la izquierda</div>
+              </div>
+            </div>
+            <div class="sm-match-foot">
+              <div>
+                <div class="fw-bold"><span th:text="${parejasPosibles} + (${parejasPosibles == 1} ? ' pareja posible' : ' parejas posibles')">3 parejas posibles</span> ahora</div>
+                <div class="small text-muted"><span th:text="${totalDisponibles} + (${totalDisponibles == 1} ? ' zapatilla disponible busca' : ' zapatillas disponibles buscan')">12 zapatillas disponibles buscan</span> su pareja</div>
+              </div>
+              <a href="zapatillas/buscar.html" th:href="@{/zapatillas/buscar}" class="btn btn-success btn-sm">Buscar la mía</a>
+            </div>
+            <span class="sm-float-chip is-bottom"><i class="bi bi-database-check"></i> Datos reales del catálogo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section-sm">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="sm-title mb-2">Es más común de lo que crees</h2>
+        <p class="text-muted mb-0">Muchas personas usan una sola zapatilla, pero las tiendas solo venden pares completos.</p>
+      </div>
+      <div class="row g-3 g-lg-4">
+        <div class="col-md-4">
+          <div class="sm-card sm-stat">
+            <div class="sm-stat-num mb-2">57,7 M</div>
+            <p class="fw-semibold mb-2">de personas en el mundo viven con una amputación de origen traumático.</p>
+            <div class="sm-stat-src">McDonald et al., 2021 · Prosthetics and Orthotics International</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="sm-card sm-stat">
+            <div class="sm-stat-num mb-2">3,2 M</div>
+            <p class="fw-semibold mb-2">de peruanos tiene alguna discapacidad; moverse o caminar es la dificultad más común después de la visual.</p>
+            <div class="sm-stat-src">INEI · Censo Nacional 2017</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="sm-card sm-stat">
+            <div class="sm-stat-num mb-2">1 de 5</div>
+            <p class="fw-semibold mb-2">clientes escaneados en 3D tiene al menos media talla de diferencia.</p>
+            <div class="sm-stat-src">Fleet Feet, 2019 · casi 1 millón de escaneos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section sm-tint" id="problema">
+    <div class="container">
+      <div class="row justify-content-center text-center mb-5">
+        <div class="col-lg-8">
+          <span class="sm-eyebrow mb-3">El problema</span>
+          <h2 class="sm-title mb-3">Comprar un par para usar una sola zapatilla. Ya no.</h2>
+          <p class="sm-lead mb-0">El mercado vende pares completos. Quien usa una sola zapatilla, por una amputación, una prótesis o una lesión, paga por las dos y guarda una que nunca usará.</p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="sm-compare is-before">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="sm-badge is-coral">Hoy</span>
+              <h3 class="h5 mb-0">Cada uno compra su par</h3>
+            </div>
+            <p class="text-muted mb-0">Carlos usa solo el pie izquierdo y Lucía solo el derecho. Los dos calzan 41 y cada uno compra un par completo.</p>
+            <div class="sm-shoe-row" aria-hidden="true">
+              <span class="sm-shoe-chip" style="color:var(--sm-left)"><svg class="sm-shoe is-left" viewBox="0 0 120 56"><use href="#sm-shoe"/></svg><small>41</small></span>
+              <span class="sm-shoe-chip is-waste" style="color:var(--sm-right)"><svg class="sm-shoe" viewBox="0 0 120 56"><use href="#sm-shoe"/></svg><small>41</small></span>
+              <span class="sm-shoe-chip is-waste" style="color:var(--sm-left)"><svg class="sm-shoe is-left" viewBox="0 0 120 56"><use href="#sm-shoe"/></svg><small>41</small></span>
+              <span class="sm-shoe-chip" style="color:var(--sm-right)"><svg class="sm-shoe" viewBox="0 0 120 56"><use href="#sm-shoe"/></svg><small>41</small></span>
+            </div>
+            <p class="fw-bold mb-0" style="color:var(--sm-coral-600)"><i class="bi bi-x-circle me-1"></i>Pagan 2 pares y guardan 2 zapatillas sin usar.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="sm-compare is-after">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="sm-badge is-ok">Con StepMatch</span>
+              <h3 class="h5 mb-0">Se vuelven pareja</h3>
+            </div>
+            <p class="text-muted mb-0">Carlos publica la derecha que no usa y Lucía la encuentra en su talla. La izquierda que le sobra a Lucía le sirve a Carlos.</p>
+            <div class="sm-shoe-row" aria-hidden="true">
+              <span class="sm-shoe-chip bg-white" style="color:var(--sm-left)"><svg class="sm-shoe is-left" viewBox="0 0 120 56"><use href="#sm-shoe"/></svg><small>41</small></span>
+              <span class="sm-shoe-chip bg-white" style="color:var(--sm-right)"><svg class="sm-shoe" viewBox="0 0 120 56"><use href="#sm-shoe"/></svg><small>41</small></span>
+            </div>
+            <p class="fw-bold mb-0" style="color:var(--sm-mint-700)"><i class="bi bi-check-circle me-1"></i>Cada zapatilla termina en el pie que la usa.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section" id="como-funciona">
+    <div class="container">
+      <div class="row align-items-end mb-5 g-3">
+        <div class="col-lg-7">
+          <span class="sm-eyebrow is-mint mb-3">Cómo funciona</span>
+          <h2 class="sm-title mb-0">Encuentra tu pareja en tres pasos</h2>
+        </div>
+        <div class="col-lg-5 text-lg-end">
+          <a href="zapatillas/buscar.html" th:href="@{/zapatillas/buscar}" class="btn btn-outline-primary">Empezar a buscar <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="sm-card sm-card-pad sm-card-hover h-100">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+              <div class="sm-icon-bubble"><i class="bi bi-box-seam"></i></div>
+              <span class="sm-step-num">1</span>
+            </div>
+            <h3 class="h5">Publica la que no usas</h3>
+            <p class="text-muted mb-0">Marca, modelo, talla, pie y precio. En un minuto la ve quien usa ese pie y la necesita.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="sm-card sm-card-pad sm-card-hover h-100">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+              <div class="sm-icon-bubble is-mint"><i class="bi bi-arrow-left-right"></i></div>
+              <span class="sm-step-num">2</span>
+            </div>
+            <h3 class="h5">Encuentra tu pareja</h3>
+            <p class="text-muted mb-0">Indica la zapatilla que te sobra y tu talla. Te mostramos las del pie que sí usas, publicadas por personas a quienes les pasa lo contrario.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="sm-card sm-card-pad sm-card-hover h-100">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+              <div class="sm-icon-bubble is-sun"><i class="bi bi-bag-check"></i></div>
+              <span class="sm-step-num">3</span>
+            </div>
+            <h3 class="h5">Elige cómo adquirirla</h3>
+            <p class="text-muted mb-0">Llévatela hoy, espera a tu pareja con descuento o reserva con garantía de 4 días. Tú decides.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section sm-tint" id="modalidades">
+    <div class="container">
+      <div class="row justify-content-center text-center mb-5">
+        <div class="col-lg-7">
+          <span class="sm-eyebrow mb-3">Modalidades de compra</span>
+          <h2 class="sm-title mb-3">Paga menos si puedes esperar</h2>
+          <p class="sm-lead mb-0">Tres formas de comprar la misma zapatilla, según cuánto te urge.</p>
+        </div>
+      </div>
+      <div class="row g-4 align-items-stretch">
+        <div class="col-lg-4">
+          <div class="sm-card sm-card-pad sm-plan">
+            <div class="sm-icon-bubble is-right mb-3"><i class="bi bi-lightning-charge"></i></div>
+            <h3 class="h5 mb-1">Compra inmediata</h3>
+            <p class="text-muted small mb-3">Para cuando la necesitas ya.</p>
+            <div class="sm-plan-price mb-3">S/ 100 <small>precio estándar</small></div>
+            <ul class="sm-checklist mb-4">
+              <li><i class="bi bi-check-lg"></i>Te la llevas sin esperar a nadie</li>
+              <li><i class="bi bi-check-lg"></i>Solo pagas el pie que necesitas</li>
+              <li><i class="bi bi-check-lg"></i>Reserva al instante</li>
+            </ul>
+            <a href="zapatillas/buscar.html" th:href="@{/zapatillas/buscar}" class="btn btn-light w-100 mt-auto">Buscar zapatillas</a>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="sm-card sm-card-pad sm-plan is-featured">
+            <span class="sm-badge is-solid sm-plan-flag"><i class="bi bi-star-fill"></i> Mejor precio</span>
+            <div class="sm-icon-bubble is-mint mb-3"><i class="bi bi-hourglass-split"></i></div>
+            <h3 class="h5 mb-1">Espera de par</h3>
+            <p class="text-muted small mb-3">Para quien no tiene prisa.</p>
+            <div class="sm-plan-price mb-3">S/ 85 <small>15 % de descuento</small></div>
+            <ul class="sm-checklist mb-4">
+              <li><i class="bi bi-check-lg"></i>Esperas a que alguien necesite el pie opuesto</li>
+              <li><i class="bi bi-check-lg"></i>Ambos ahorran y nada se desperdicia</li>
+              <li><i class="bi bi-check-lg"></i>Tu pedido queda <strong>EN ESPERA</strong></li>
+            </ul>
+            <a href="zapatillas/buscar.html" th:href="@{/zapatillas/buscar}" class="btn btn-primary w-100 mt-auto">Esperar mi par</a>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="sm-card sm-card-pad sm-plan">
+            <div class="sm-icon-bubble is-sun mb-3"><i class="bi bi-shield-check"></i></div>
+            <h3 class="h5 mb-1">Garantía 4 días</h3>
+            <p class="text-muted small mb-3">Lo mejor de ambas.</p>
+            <div class="sm-plan-price mb-3">S/ 100 <small>→ S/ 85 sin match</small></div>
+            <ul class="sm-checklist mb-4">
+              <li><i class="bi bi-check-lg"></i>Reservas al precio estándar</li>
+              <li><i class="bi bi-check-lg"></i>Sin match en 4 días, se aplica el descuento automáticamente</li>
+              <li><i class="bi bi-check-lg"></i>Cero riesgo para ti</li>
+            </ul>
+            <a href="zapatillas/buscar.html" th:href="@{/zapatillas/buscar}" class="btn btn-light w-100 mt-auto">Reservar con garantía</a>
+          </div>
+        </div>
+      </div>
+      <p class="text-center text-muted small mt-4 mb-0">Precios referenciales sobre una publicación de S/ 100.</p>
+    </div>
+  </section>
+
+  <section class="sm-section">
+    <div class="container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-5">
+          <span class="sm-eyebrow mb-3">Para quién es</span>
+          <h2 class="sm-title mb-3">Pensado para quien usa una sola zapatilla</h2>
+          <p class="sm-lead mb-4">Una comunidad donde cada zapatilla encuentra su pareja.</p>
+          <a href="registro.html" th:href="@{/registro}" class="btn btn-primary">Crear mi cuenta</a>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="sm-card sm-card-pad h-100">
+                <div class="sm-icon-bubble is-left mb-3"><i class="bi bi-universal-access"></i></div>
+                <h3 class="h6 fw-bold">Personas con amputación de pie o pierna</h3>
+                <p class="text-muted small mb-0">Publica la zapatilla que nunca usaste y encuentra a quien usa el pie contrario en tu talla.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="sm-card sm-card-pad h-100">
+                <div class="sm-icon-bubble is-right mb-3"><i class="bi bi-person-wheelchair"></i></div>
+                <h3 class="h6 fw-bold">Personas con prótesis o lesión</h3>
+                <p class="text-muted small mb-0">Si un pie usa prótesis, férula o calzado especial, consigue solo la zapatilla que necesitas.</p>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="sm-card sm-card-pad d-flex gap-3 align-items-center">
+                <div class="sm-icon-bubble is-mint flex-shrink-0"><i class="bi bi-rulers"></i></div>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Y personas con pies de distinta talla</h3>
+                  <p class="text-muted small mb-0">Calza cada pie con su talla real y publica las zapatillas que te sobraron al comprar dos pares.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section sm-tint" id="faq">
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <span class="sm-eyebrow mb-3">Preguntas frecuentes</span>
+          <h2 class="sm-title mb-3">Resolvemos tus dudas</h2>
+          <p class="text-muted">¿Algo más? Revisa la guía de tallas o empieza a buscar tu par.</p>
+          <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#modalTallas"><i class="bi bi-rulers me-1"></i>Guía de tallas</button>
+        </div>
+        <div class="col-lg-8">
+          <div class="accordion sm-faq" id="faqAcc">
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">¿Qué es una pareja en StepMatch?</button>
+              </h3>
+              <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc">
+                <div class="accordion-body">Son dos personas de la misma talla que usan pies contrarios: a una le sobra la zapatilla derecha y a la otra la izquierda. StepMatch las conecta para que cada zapatilla termine en el pie que la usa.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6" aria-expanded="false" aria-controls="faq6">¿Por qué el buscador me muestra el pie contrario?</button>
+              </h3>
+              <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                <div class="accordion-body">Porque indicas la zapatilla que te sobra, que es la del pie que no usas. Te mostramos las del pie contrario, el que sí usas, en tu misma talla y disponibles.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">¿Cómo funciona el descuento por espera?</button>
+              </h3>
+              <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                <div class="accordion-body">Si eliges «Espera de par», reservas la zapatilla y esperas a tu pareja: otra persona de tu talla que necesite el pie contrario. A cambio pagas 15 % menos que en la compra inmediata.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">¿Qué pasa si no hay match en 4 días?</button>
+              </h3>
+              <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                <div class="accordion-body">Con la «Garantía 4 días», si vence el plazo sin que se concrete el match, el sistema aplica automáticamente el precio con descuento.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">¿Necesito una cuenta?</button>
+              </h3>
+              <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                <div class="accordion-body">Puedes buscar y ver el catálogo sin registrarte. Para publicar una zapatilla necesitas iniciar sesión con tu correo.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false" aria-controls="faq5">¿Qué tallas aceptan?</button>
+              </h3>
+              <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                <div class="accordion-body">De la 30 a la 50, incluidas las medias tallas (por ejemplo, 40.5).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section">
+    <div class="container">
+      <div class="sm-cta">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <h2 class="sm-title mb-2">¿Tienes una zapatilla que no usas?</h2>
+            <p class="sm-lead mb-0">Alguien de tu misma talla que usa el pie contrario la está buscando. Puede ser tu pareja.</p>
+          </div>
+          <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+            <a href="zapatillas/nueva.html" th:href="@{/zapatillas/nueva}" class="btn btn-primary btn-lg">Publicar mi zapatilla</a>
+            <a href="zapatillas/lista.html" th:href="@{/zapatillas}" class="btn btn-light btn-lg">Ver catálogo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal fade" id="modalTallas" tabindex="-1" aria-labelledby="modalTallasLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-3">
+          <div class="sm-icon-bubble is-mint"><i class="bi bi-rulers"></i></div>
+          <div>
+            <h2 class="modal-title h5 mb-0" id="modalTallasLabel">Mide tus pies en 2 minutos</h2>
+            <span class="small text-muted">Mide los dos: muchas personas tienen tallas distintas</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <ol class="list-unstyled d-grid gap-3 mb-0">
+              <li class="d-flex gap-3"><span class="sm-step-num flex-shrink-0">1</span><span>Coloca una hoja en el suelo, pegada a la pared, y apoya el talón contra la pared.</span></li>
+              <li class="d-flex gap-3"><span class="sm-step-num flex-shrink-0">2</span><span>Marca con un lápiz la punta de tu dedo más largo.</span></li>
+              <li class="d-flex gap-3"><span class="sm-step-num flex-shrink-0">3</span><span>Mide en centímetros desde el borde hasta la marca. Repite con el otro pie.</span></li>
+              <li class="d-flex gap-3"><span class="sm-step-num flex-shrink-0">4</span><span>Si la diferencia es de <strong>4 mm o más</strong>, te conviene una talla distinta por pie.</span></li>
+            </ol>
+          </div>
+          <div class="col-md-6">
+            <div class="table-responsive rounded-3 border">
+              <table class="table table-sm table-striped sm-table text-center mb-0">
+                <thead><tr><th>Largo del pie</th><th>Talla EU</th></tr></thead>
+                <tbody>
+                  <tr><td>23.5 cm</td><td>37.5</td></tr>
+                  <tr><td>24.0 cm</td><td>38</td></tr>
+                  <tr><td>24.5 cm</td><td>39</td></tr>
+                  <tr><td>25.0 cm</td><td>40</td></tr>
+                  <tr><td>25.5 cm</td><td>40.5</td></tr>
+                  <tr><td>26.0 cm</td><td>41</td></tr>
+                  <tr><td>26.5 cm</td><td>42</td></tr>
+                  <tr><td>27.0 cm</td><td>43</td></tr>
+                  <tr><td>27.5 cm</td><td>43.5</td></tr>
+                  <tr><td>28.0 cm</td><td>44</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="form-text mt-2 mb-0">Tabla referencial: la talla exacta puede variar según la marca.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+        <a href="zapatillas/buscar.html" th:href="@{/zapatillas/buscar}" class="btn btn-primary">Ya sé mi talla, buscar</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="sm-footer" th:replace="~{fragmentos :: footer}">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="sm-brand text-decoration-none mb-3" href="inicio.html">
+          <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#E5483D"/><rect x="8" y="7" width="7.5" height="17" rx="3.75" fill="#fff"/><rect x="18.5" y="10" width="7.5" height="17" rx="3.75" fill="#FFD3CC"/></svg>
+          <span>Step<b>Match</b></span>
+        </a>
+        <p class="mb-0" style="max-width: 32ch;">Encuentra la pareja de tu zapatilla. Pensado para quien usa una sola.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Plataforma</h6>
+        <ul>
+          <li><a href="zapatillas/lista.html">Catálogo</a></li>
+          <li><a href="zapatillas/buscar.html">Buscar mi pareja</a></li>
+          <li><a href="zapatillas/nueva.html">Publicar zapatilla</a></li>
+          <li><a href="registro.html">Crear cuenta</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Ayuda</h6>
+        <ul>
+          <li><a href="#como-funciona">Cómo funciona</a></li>
+          <li><a href="#modalidades">Modalidades</a></li>
+          <li><a href="#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6>Proyecto académico</h6>
+        <p class="mb-2">Marcos de Desarrollo Web · Universidad Tecnológica del Perú</p>
+        <div>
+          <span class="sm-tech">Spring Boot 3.5</span><span class="sm-tech">Thymeleaf</span><span class="sm-tech">Bootstrap 5.3</span><span class="sm-tech">Spring Data JPA</span><span class="sm-tech">MySQL 8.0</span><span class="sm-tech">Bean Validation</span><span class="sm-tech">Spring Security</span><span class="sm-tech">JWT</span>
+        </div>
+      </div>
+    </div>
+    <div class="sm-footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>&copy; 2026 StepMatch · Soriano Vargas, Emanuel</span>
+      <span>Proyecto Final · 2026 — Ciclo 2 Agosto · Lima, Perú</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../static/js/bootstrap.bundle.min.js" th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script src="../static/js/stepmatch.js" th:src="@{/js/stepmatch.js}"></script>
+</body>
+</html>

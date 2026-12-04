@@ -1,0 +1,13 @@
+target/
+uploads/
+_original/
+.git/
+.idea/
+.vscode/
+.mvn/wrapper/*.jar
+*.docx
+*.pptx
+*.pdf
+*.zip
+*.png
+*.md

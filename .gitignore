@@ -1,0 +1,18 @@
+# Secretos: nunca al repositorio
+.env
+.env.*
+!.env.example
+
+# Datos generados en ejecución
+backups/*.gz
+backups/*.tgz
+backups/*.tmp
+stepmatch/target/
+*.log
+
+# Material local que no es código (informe, capturas, guía del curso, versión anterior)
+_tienda_anterior/
+informe/
+PruebasPng/
+*.docx
+*.pdf

@@ -1,0 +1,222 @@
+name: grupo14
+
+x-app-env: &app-env
+  SPRING_PROFILES_ACTIVE: cloud
+  DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-stepmatch_db}?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true
+  DB_USER: ${MYSQL_USER:-stepmatch}
+  DB_PASSWORD: ${MYSQL_PASSWORD:-cambiame_esta_clave}
+  JWT_SECRET: ${JWT_SECRET:-AwBpMiG4LfoRrkVCjSiZFCib9oWoeMonNVgskQ/yXD9zHhebkWQhkPOm/EPvdbTP}
+  REMEMBER_KEY: ${REMEMBER_KEY:-94PZ0EJYyv/p1iSe64K2V7d13lWrnxTX}
+  UPLOAD_DIR: /data/uploads
+  REDIS_HOST: redis
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+    networks: [publica, privada]
+    restart: unless-stopped
+
+  app:
+    build: ./stepmatch
+    environment: *app-env
+    volumes:
+      - uploads:/data/uploads      # fotos compartidas por todas las réplicas
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      replicas: 2          # base ligera; se sube a 4 con --scale en la demo de elasticidad
+      resources:
+        limits:
+          cpus: "0.50"     # a propósito: así escalar 2 -> 4 sí aumenta la capacidad
+          memory: 640M
+    restart: unless-stopped
+    networks: [privada, monitoreo]
+    # Sin container_name ni puertos: así se puede escalar con --scale app=N
+
+  db:
+    image: mysql:8.0
+    command: --innodb-buffer-pool-size=128M --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cambiame_root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-stepmatch_db}
+      MYSQL_USER: ${MYSQL_USER:-stepmatch}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-cambiame_esta_clave}
+      TZ: America/Lima
+    volumes:
+      - mysqldata:/var/lib/mysql
+      # Crea las tablas antes de que arranquen las réplicas (evita que 2 réplicas hagan DDL a la vez)
+      - ./stepmatch/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      # 127.0.0.1 (TCP): el servidor temporal de inicialización no escucha por red
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    restart: unless-stopped
+    networks: [privada]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+    restart: unless-stopped
+    networks: [privada]
+
+  backup:
+    image: mysql:8.0
+    environment:
+      MYSQL_PWD: ${MYSQL_PASSWORD:-cambiame_esta_clave}
+      MYSQL_USER: ${MYSQL_USER:-stepmatch}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-stepmatch_db}
+    volumes:
+      - ./backups:/backups
+      - uploads:/uploads:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    # RPO objetivo = 1 min: un volcado de la BD y un tar de las fotos por minuto; se conservan los últimos 30 de cada tipo
+    command:
+      - bash
+      - -c
+      - |
+        set -o pipefail
+        while true; do
+          F=$$(date +%Y%m%d_%H%M%S)
+          if mysqldump -h db -u "$$MYSQL_USER" --single-transaction --no-tablespaces "$$MYSQL_DATABASE" | gzip > /backups/respaldo_$$F.sql.gz.tmp; then
+            mv /backups/respaldo_$$F.sql.gz.tmp /backups/respaldo_$$F.sql.gz
+          else
+            rm -f /backups/respaldo_$$F.sql.gz.tmp; echo "[backup] mysqldump falló"
+          fi
+          tar czf /backups/uploads_$$F.tgz.tmp -C /uploads . && mv /backups/uploads_$$F.tgz.tmp /backups/uploads_$$F.tgz || rm -f /backups/uploads_$$F.tgz.tmp
+          ls -1t /backups/respaldo_*.sql.gz 2>/dev/null | tail -n +31 | xargs -r rm -f
+          ls -1t /backups/uploads_*.tgz 2>/dev/null | tail -n +31 | xargs -r rm -f
+          sleep 60
+        done
+    restart: unless-stopped
+    networks: [privada]
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    restart: unless-stopped
+    networks: [monitoreo]
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alertas.yml:/etc/prometheus/alertas.yml:ro
+      - promdata:/prometheus
+    ports:
+      - "9090:9090"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+    networks: [monitoreo]
+
+  # Logs centralizados: Alloy lee los logs de los contenedores y Loki los guarda (7 días); se ven en Grafana
+  loki:
+    image: grafana/loki:3.5.8
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - lokidata:/loki
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+    networks: [monitoreo]
+    # Sin puertos publicados: solo Grafana y Alloy lo usan por la red monitoreo
+
+  alloy:
+    image: grafana/alloy:v1.12.0
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=0.0.0.0:12345
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # solo lectura: descubre contenedores y lee sus logs
+    depends_on:
+      - loki
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    restart: unless-stopped
+    networks: [monitoreo]
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin12345}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafdata:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+    networks: [monitoreo]
+
+  # Prueba de carga (no arranca solo): docker compose --profile carga run --rm k6
+  k6:
+    image: grafana/k6:0.52.0
+    profiles: ["carga"]
+    volumes:
+      - ./carga:/scripts:ro
+    environment:
+      DESTINO: http://nginx
+    command: run /scripts/carga.js
+    networks: [publica]
+
+networks:
+  publica: {}
+  privada:
+    internal: true     # la base de datos y Redis no tienen salida ni entrada desde fuera
+  monitoreo: {}
+
+volumes:
+  mysqldata:
+  uploads:
+  promdata:
+  grafdata:
+  lokidata:

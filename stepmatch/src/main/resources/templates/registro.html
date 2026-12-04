@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear cuenta · StepMatch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23E5483D'/%3E%3Crect x='8' y='7' width='7.5' height='17' rx='3.75' fill='%23fff'/%3E%3Crect x='18.5' y='10' width='7.5' height='17' rx='3.75' fill='%23FFD3CC'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../static/css/bootstrap.min.css" th:href="@{/css/bootstrap.min.css}">
+  <link rel="stylesheet" href="../static/css/bootstrap-icons.min.css" th:href="@{/css/bootstrap-icons.min.css}">
+  <link rel="stylesheet" href="../static/css/stepmatch.css" th:href="@{/css/stepmatch.css}">
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="sm-shoe" viewBox="0 0 120 56">
+    <path d="M12 42V20c0-4 3-6.5 7-5.6l11 2.6c5 1.2 9-1.6 12-6.6 1.8-3 6-3.2 8-.2 6 9 18 15 35 18.4 13 2.6 22 6.6 22 13.4V42z" fill="currentColor"/>
+    <path d="M8 42h106a4 4 0 0 1 0 8H12a4 4 0 0 1-4-4z" fill="#fff" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M48 20l8-3M53 25l8-3M58 30l8-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+    <path d="M72 36c10-1 22-1 34 1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+</svg>
+
+<nav class="navbar navbar-expand-lg sticky-top sm-navbar" th:replace="~{fragmentos :: navbar('registro')}">
+  <div class="container">
+    <a class="navbar-brand sm-brand" href="inicio.html">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#E5483D"/><rect x="8" y="7" width="7.5" height="17" rx="3.75" fill="#fff"/><rect x="18.5" y="10" width="7.5" height="17" rx="3.75" fill="#FFD3CC"/></svg>
+      <span>Step<b>Match</b></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#smNav" aria-controls="smNav" aria-expanded="false" aria-label="Abrir menú">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="smNav">
+      <ul class="navbar-nav mx-auto gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="inicio.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="zapatillas/lista.html">Catálogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="zapatillas/buscar.html">Buscar mi pareja</a></li>
+        <li class="nav-item"><a class="nav-link" href="inicio.html#como-funciona">¿Cómo funciona?</a></li>
+      </ul>
+      <div class="d-flex gap-2 sm-nav-cta">
+        <a class="btn btn-ghost" href="login.html">Ingresar</a>
+        <a class="btn btn-primary" href="zapatillas/nueva.html"><i class="bi bi-plus-lg me-1"></i>Publicar zapatilla</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container-fluid px-0">
+  <div class="row g-0 sm-auth">
+    <aside class="col-lg-5 sm-auth-aside d-none d-lg-flex align-items-center">
+      <div class="px-5 py-5 mx-auto" style="max-width: 460px;">
+        <span class="sm-eyebrow is-mint mb-3"><i class="bi bi-people"></i> Únete a la comunidad</span>
+        <h2 class="sm-title mb-3">Cada zapatilla merece su pareja.</h2>
+        <p class="sm-lead mb-4">Crea tu cuenta para publicar la zapatilla que no usas y encontrar a tu pareja de talla.</p>
+        <div class="d-flex gap-3 mb-4">
+          <div class="sm-shoe-tile is-left flex-fill bg-white"><svg class="sm-shoe is-left" viewBox="0 0 120 56" aria-hidden="true"><use href="#sm-shoe"/></svg><div class="sm-shoe-meta">Izquierda · 40</div></div>
+          <div class="sm-shoe-tile is-right flex-fill bg-white"><svg class="sm-shoe" viewBox="0 0 120 56" aria-hidden="true"><use href="#sm-shoe"/></svg><div class="sm-shoe-meta">Derecha · 41</div></div>
+        </div>
+        <ul class="sm-checklist">
+          <li><i class="bi bi-check-circle-fill"></i>Publica en menos de un minuto</li>
+          <li><i class="bi bi-check-circle-fill"></i>Busca por talla y pie, sin pagar pares completos</li>
+          <li><i class="bi bi-check-circle-fill"></i>Elige compra inmediata, espera o garantía</li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="col-lg-7 d-flex align-items-center">
+      <div class="w-100 mx-auto px-3 py-5" style="max-width: 460px;">
+        <h1 class="h2 mb-1">Crea tu cuenta</h1>
+        <p class="text-muted mb-4">¿Ya tienes una? <a href="login.html" th:href="@{/login}" class="fw-bold">Inicia sesión</a></p>
+
+        <form class="needs-validation" novalidate method="post" action="/registro" th:action="@{/registro}" th:object="${registroForm}">
+          <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre completo <span class="req">*</span></label>
+            <input type="text" class="form-control" id="nombre" name="nombre" maxlength="100" required autocomplete="name"
+                   placeholder="Ej.: Ana Torres" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{nombre}">Ingresa tu nombre.</div>
+          </div>
+          <div class="mb-3">
+            <label for="correo" class="form-label">Correo electrónico <span class="req">*</span></label>
+            <input type="email" class="form-control" id="correo" name="correo" maxlength="150" required autocomplete="email"
+                   placeholder="tucorreo@ejemplo.com" th:field="*{correo}" th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{correo}">Ingresa un correo válido.</div>
+          </div>
+          <div class="mb-3">
+            <label for="contrasena" class="form-label">Contraseña <span class="req">*</span></label>
+            <div class="input-group has-validation">
+              <input type="password" class="form-control" id="contrasena" name="contrasena" minlength="8" required autocomplete="new-password"
+                     placeholder="Mínimo 8 caracteres" th:field="*{contrasena}" th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'">
+              <button class="btn btn-light border" type="button" data-toggle-pass="#contrasena" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+              <div class="invalid-feedback" th:errors="*{contrasena}">La contraseña debe tener al menos 8 caracteres.</div>
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-2">
+              <div class="sm-strength flex-fill" id="fuerza"><span></span></div>
+              <span class="form-text mt-0 text-nowrap" id="fuerzaTexto">Usa al menos 8 caracteres.</span>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label for="confirmacion" class="form-label">Confirma tu contraseña <span class="req">*</span></label>
+            <input type="password" class="form-control" id="confirmacion" name="confirmacion" required autocomplete="new-password"
+                   th:field="*{confirmacion}" th:classappend="${#fields.hasErrors('confirmacion')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{confirmacion}">Las contraseñas no coinciden.</div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-100">Crear cuenta</button>
+          <p class="form-text text-center mt-3 mb-0"><i class="bi bi-lock me-1"></i>Tu contraseña se guarda cifrada con BCrypt.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="../static/js/bootstrap.bundle.min.js" th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script src="../static/js/stepmatch.js" th:src="@{/js/stepmatch.js}"></script>
+</body>
+</html>

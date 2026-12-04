@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1045" viewBox="0 0 1600 1045">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: 'Segoe UI', Arial, sans-serif; fill: #334155; }
+      .h1 { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 15px; fill: #475569; }
+      .zone { font-size: 14px; font-weight: 700; }
+      .t { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .s { font-size: 13.5px; }
+      .xs { font-size: 12px; fill: #475569; }
+      .chip { font-size: 12.5px; font-weight: 600; fill: #0f172a; }
+      .lbl { font-size: 11.5px; font-weight: 600; fill: #334155; stroke: #ffffff; stroke-width: 4px; paint-order: stroke; }
+      .c { text-anchor: middle; }
+      .a { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#f); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1045" fill="#ffffff"/>
+
+  <!-- Título -->
+  <text x="40" y="48" class="h1">StepMatch en la nube — Arquitectura física en Microsoft Azure</text>
+  <text x="40" y="76" class="sub">Despliegue IaaS: una máquina virtual con Docker Compose · región Chile Central · Grupo 14</text>
+
+  <!-- Actores -->
+  <rect x="30" y="235" width="180" height="115" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  <circle cx="120" cy="263" r="13" fill="#94a3b8"/>
+  <rect x="104" y="280" width="32" height="22" rx="11" fill="#94a3b8"/>
+  <text x="120" y="324" class="t c">Usuarios</text>
+  <text x="120" y="341" class="xs c">desde internet</text>
+
+  <rect x="30" y="600" width="180" height="125" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  <circle cx="120" cy="628" r="13" fill="#94a3b8"/>
+  <rect x="104" y="645" width="32" height="22" rx="11" fill="#94a3b8"/>
+  <text x="120" y="690" class="t c">Equipo administrador</text>
+  <text x="120" y="710" class="xs c">(IP autorizada)</text>
+  <text x="120" y="748" class="lbl c">SSH :22</text>
+  <text x="120" y="765" class="lbl c">Grafana :3000 · Prometheus :9090</text>
+
+  <!-- Azure / región / grupo de recursos -->
+  <rect x="235" y="105" width="1345" height="890" rx="14" fill="#f3f9fd" stroke="#0078d4" stroke-width="2"/>
+  <text x="255" y="132" class="zone" fill="#0078d4">Microsoft Azure · suscripción «Azure for Students»</text>
+  <rect x="255" y="145" width="1305" height="835" rx="12" fill="#ffffff" stroke="#60a5fa" stroke-dasharray="8 5"/>
+  <text x="275" y="170" class="zone" fill="#2563eb">Región Chile Central (chilecentral)</text>
+  <rect x="275" y="185" width="1265" height="780" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="295" y="210" class="zone" fill="#475569">Grupo de recursos: rg-grupo14</text>
+
+  <!-- IP pública -->
+  <rect x="295" y="230" width="320" height="120" rx="10" fill="#fff" stroke="#0078d4" stroke-width="2"/>
+  <text x="455" y="258" class="t c">IP pública (Standard, estática)</text>
+  <text x="455" y="285" class="c" font-size="17" font-weight="700" fill="#0078d4">68.211.144.145</text>
+  <text x="455" y="309" class="xs c">stepmatch-grupo14</text>
+  <text x="455" y="327" class="xs c">.chilecentral.cloudapp.azure.com</text>
+
+  <!-- NSG -->
+  <rect x="295" y="390" width="320" height="250" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="455" y="418" class="t c">Firewall (grupo de seguridad)</text>
+  <text x="455" y="440" class="s c">vm-grupo14NSG · reglas de entrada</text>
+  <text x="455" y="470" class="xs c" font-weight="700">prioridad · puerto · origen · acción</text>
+  <text x="455" y="497" class="s c">100 · TCP 80 · Internet · Permitir</text>
+  <text x="455" y="522" class="s c">110 · TCP 22, 3000, 9090 ·</text>
+  <text x="455" y="540" class="s c">solo IP del administrador · Permitir</text>
+  <text x="455" y="567" class="s c">65500 · todo lo demás · Denegar</text>
+  <text x="455" y="600" class="xs c">MySQL (3306) y Redis (6379)</text>
+  <text x="455" y="618" class="xs c">nunca se exponen a internet</text>
+
+  <!-- Disco -->
+  <rect x="295" y="680" width="320" height="95" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  <text x="455" y="708" class="t c">Disco administrado</text>
+  <text x="455" y="732" class="s c">30 GB · Standard HDD (LRS)</text>
+  <text x="455" y="754" class="xs c">sistema, volúmenes Docker y respaldos</text>
+
+  <!-- Costos -->
+  <rect x="295" y="805" width="320" height="140" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="455" y="833" class="t c">Gestión de costos</text>
+  <text x="455" y="858" class="s c">Crédito Azure for Students: US$ 100</text>
+  <text x="455" y="882" class="s c">La VM se detiene (desasigna)</text>
+  <text x="455" y="904" class="s c">cuando no se usa: deja de</text>
+  <text x="455" y="926" class="s c">consumir cómputo</text>
+
+  <!-- VNet / subred / VM -->
+  <rect x="645" y="230" width="875" height="715" rx="12" fill="#ffffff" stroke="#0078d4" stroke-dasharray="8 5"/>
+  <text x="665" y="254" class="zone" fill="#0078d4">Red virtual vm-grupo14VNET · 10.0.0.0/16</text>
+  <rect x="665" y="268" width="835" height="662" rx="12" fill="#f8fbff" stroke="#60a5fa"/>
+  <text x="685" y="292" class="zone" fill="#2563eb">Subred vm-grupo14Subnet · 10.0.0.0/24</text>
+
+  <rect x="685" y="305" width="795" height="610" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="705" y="333" class="t">Máquina virtual vm-grupo14</text>
+  <text x="705" y="355" class="s">Standard_B2s_v2 · 2 vCPU · 8 GB RAM · Ubuntu 24.04 LTS · IP privada 10.0.0.4</text>
+  <text x="705" y="376" class="s">Docker Engine 29 + Docker Compose 2.40 · proyecto «grupo14»</text>
+
+  <!-- Red publica -->
+  <rect x="705" y="395" width="230" height="220" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="720" y="418" class="zone" fill="#1d4ed8">Red «publica»</text>
+  <text x="720" y="436" class="xs">entrada desde internet</text>
+  <rect x="720" y="452" width="200" height="54" rx="8" fill="#fff" stroke="#2563eb"/>
+  <text x="820" y="474" class="chip c">nginx (balanceador)</text>
+  <text x="820" y="493" class="xs c">publica el puerto 80</text>
+  <rect x="720" y="522" width="200" height="54" rx="8" fill="#fff" stroke="#2563eb" stroke-dasharray="6 4"/>
+  <text x="820" y="544" class="chip c">k6 (prueba de carga)</text>
+  <text x="820" y="563" class="xs c">solo cuando se ejecuta</text>
+
+  <!-- Red privada -->
+  <rect x="950" y="395" width="510" height="220" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="965" y="418" class="zone" fill="#b45309">Red «privada» (internal)</text>
+  <text x="965" y="436" class="xs">sin salida ni entrada desde internet</text>
+  <rect x="965" y="452" width="150" height="46" rx="8" fill="#fff" stroke="#16a34a"/>
+  <text x="1040" y="480" class="chip c">app-1 · StepMatch</text>
+  <rect x="1130" y="452" width="150" height="46" rx="8" fill="#fff" stroke="#16a34a"/>
+  <text x="1205" y="480" class="chip c">app-2 · StepMatch</text>
+  <rect x="1295" y="452" width="150" height="46" rx="8" fill="#fff" stroke="#2563eb"/>
+  <text x="1370" y="480" class="chip c">nginx (2.ª red)</text>
+  <rect x="965" y="512" width="150" height="46" rx="8" fill="#fff" stroke="#d97706"/>
+  <text x="1040" y="540" class="chip c">db · MySQL 8</text>
+  <rect x="1130" y="512" width="150" height="46" rx="8" fill="#fff" stroke="#d97706"/>
+  <text x="1205" y="540" class="chip c">redis · sesiones</text>
+  <rect x="1295" y="512" width="150" height="46" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="1370" y="540" class="chip c">backup · cada 60 s</text>
+  <text x="965" y="595" class="xs">réplicas extra: docker compose up -d --scale app=N</text>
+
+  <!-- Red monitoreo -->
+  <rect x="705" y="635" width="755" height="150" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="720" y="658" class="zone" fill="#6d28d9">Red «monitoreo»</text>
+  <text x="720" y="676" class="xs">app-1 y app-2 también se conectan aquí para exponer sus métricas</text>
+  <rect x="720" y="692" width="135" height="46" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="787" y="720" class="chip c">prometheus :9090</text>
+  <rect x="868" y="692" width="135" height="46" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="935" y="720" class="chip c">grafana :3000</text>
+  <rect x="1016" y="692" width="135" height="46" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="1083" y="720" class="chip c">node-exporter</text>
+  <rect x="1164" y="692" width="135" height="46" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="1231" y="720" class="chip c">loki · logs</text>
+  <rect x="1312" y="692" width="135" height="46" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="1379" y="720" class="chip c">alloy · recolector</text>
+  <text x="720" y="766" class="xs">Puertos publicados: 3000 (Grafana) y 9090 (Prometheus), filtrados por el firewall</text>
+
+  <!-- Volúmenes -->
+  <rect x="705" y="800" width="755" height="95" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="720" y="823" class="zone" fill="#475569">Volúmenes Docker (en el disco de la VM)</text>
+  <text x="720" y="848" class="s">mysqldata · uploads (fotos) · promdata · grafdata · lokidata</text>
+  <text x="720" y="872" class="s">carpeta ~/grupo14/backups (respaldos .sql.gz y fotos .tgz)</text>
+
+  <!-- Flechas -->
+  <line x1="210" y1="290" x2="291" y2="290" class="a"/>
+  <text x="250" y="281" class="lbl c">HTTP :80</text>
+  <path d="M210,640 C255,640 250,330 291,330" class="a"/>
+  <line x1="455" y1="350" x2="455" y2="386" class="a"/>
+  <text x="470" y="373" class="lbl">pasa por el firewall</text>
+  <line x1="615" y1="479" x2="716" y2="479" class="a"/>
+  <text x="667" y="470" class="lbl c">:80</text>
+  <line x1="615" y1="540" x2="681" y2="540" class="a"/>
+  <text x="648" y="531" class="lbl c">SSH :22</text>
+  <path d="M615,600 H694 V715 H716" class="a"/>
+  <text x="652" y="591" class="lbl c">:3000 / :9090</text>
+
+  <!-- Pie -->
+  <text x="40" y="1028" class="s">Modelo IaaS: Azure entrega la VM, la red y el disco; el equipo administra el sistema operativo, Docker, la red interna de contenedores, el monitoreo y los respaldos.</text>
+</svg>

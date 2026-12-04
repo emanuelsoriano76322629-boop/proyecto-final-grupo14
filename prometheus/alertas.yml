@@ -1,0 +1,45 @@
+groups:
+  - name: proyecto
+    rules:
+      - alert: CPUAlta
+        expr: process_cpu_usage{job="app"} > 0.7
+        for: 1m
+        labels: { severidad: aviso }
+        annotations:
+          resumen: "CPU > 70% en {{ $labels.instance }} (umbral de escalado: +1 réplica)"
+
+      - alert: MemoriaAlta
+        expr: sum by (instance) (jvm_memory_used_bytes{job="app",area="heap"}) / sum by (instance) (jvm_memory_max_bytes{job="app",area="heap"} > 0) > 0.85
+        for: 1m
+        labels: { severidad: aviso }
+        annotations:
+          resumen: "Heap > 85% en {{ $labels.instance }}"
+
+      - alert: LatenciaP95Alta
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{job="app",uri!="/actuator/prometheus"}[1m])) by (le)) > 1
+        for: 1m
+        labels: { severidad: critica }
+        annotations:
+          resumen: "p95 > 1000 ms (SLO incumplido)"
+
+      - alert: ErroresAltos
+        expr: 100 * sum(rate(http_server_requests_seconds_count{job="app",status=~"5.."}[1m])) / sum(rate(http_server_requests_seconds_count{job="app"}[1m])) > 2
+        for: 1m
+        labels: { severidad: critica }
+        annotations:
+          resumen: "Errores 5xx > 2% (SLO incumplido)"
+
+      - alert: ReplicaCaida
+        expr: count(up{job="app"} == 1) < 2
+        for: 15s
+        labels: { severidad: critica }
+        annotations:
+          resumen: "Menos de 2 réplicas de la app activas"
+
+      - alert: DiscoBajo
+        # "/" en una VM Linux; "/mnt/docker-desktop-disk" en Docker Desktop (Windows)
+        expr: min(100 * node_filesystem_avail_bytes{job="node",mountpoint=~"/|/mnt/docker-desktop-disk"} / node_filesystem_size_bytes{job="node",mountpoint=~"/|/mnt/docker-desktop-disk"}) < 20
+        for: 1m
+        labels: { severidad: aviso }
+        annotations:
+          resumen: "Menos del 20% de disco libre en el servidor"

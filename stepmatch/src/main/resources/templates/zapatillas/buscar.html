@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buscar mi pareja · StepMatch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23E5483D'/%3E%3Crect x='8' y='7' width='7.5' height='17' rx='3.75' fill='%23fff'/%3E%3Crect x='18.5' y='10' width='7.5' height='17' rx='3.75' fill='%23FFD3CC'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../../static/css/bootstrap.min.css" th:href="@{/css/bootstrap.min.css}">
+  <link rel="stylesheet" href="../../static/css/bootstrap-icons.min.css" th:href="@{/css/bootstrap-icons.min.css}">
+  <link rel="stylesheet" href="../../static/css/stepmatch.css" th:href="@{/css/stepmatch.css}">
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="sm-shoe" viewBox="0 0 120 56">
+    <path d="M12 42V20c0-4 3-6.5 7-5.6l11 2.6c5 1.2 9-1.6 12-6.6 1.8-3 6-3.2 8-.2 6 9 18 15 35 18.4 13 2.6 22 6.6 22 13.4V42z" fill="currentColor"/>
+    <path d="M8 42h106a4 4 0 0 1 0 8H12a4 4 0 0 1-4-4z" fill="#fff" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M48 20l8-3M53 25l8-3M58 30l8-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+    <path d="M72 36c10-1 22-1 34 1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+</svg>
+
+<nav class="navbar navbar-expand-lg sticky-top sm-navbar" th:replace="~{fragmentos :: navbar('buscar')}">
+  <div class="container">
+    <a class="navbar-brand sm-brand" href="../inicio.html">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#E5483D"/><rect x="8" y="7" width="7.5" height="17" rx="3.75" fill="#fff"/><rect x="18.5" y="10" width="7.5" height="17" rx="3.75" fill="#FFD3CC"/></svg>
+      <span>Step<b>Match</b></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#smNav" aria-controls="smNav" aria-expanded="false" aria-label="Abrir menú">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="smNav">
+      <ul class="navbar-nav mx-auto gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="../inicio.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="lista.html">Catálogo</a></li>
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="buscar.html">Buscar mi pareja</a></li>
+        <li class="nav-item"><a class="nav-link" href="../inicio.html#como-funciona">¿Cómo funciona?</a></li>
+      </ul>
+      <div class="d-flex gap-2 sm-nav-cta">
+        <a class="btn btn-ghost" href="../login.html">Ingresar</a>
+        <a class="btn btn-primary" href="nueva.html"><i class="bi bi-plus-lg me-1"></i>Publicar zapatilla</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="sm-page-head">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="../inicio.html" th:href="@{/}">Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Buscar mi pareja</li>
+      </ol>
+    </nav>
+    <h1>Encuentra tu pareja de zapatillas</h1>
+    <p class="text-muted mb-0">Indica la zapatilla que te sobra y tu talla. Te mostramos las del pie que sí usas, disponibles y de tu misma talla.</p>
+  </div>
+</header>
+
+<main class="container py-4 py-lg-5">
+
+  <div class="alert alert-success alert-dismissible sm-alert mb-4" role="status"
+       hidden th:if="${not #strings.isEmpty(mensaje)}" th:hidden="false">
+    <i class="bi bi-check-circle-fill"></i>
+    <div class="fw-semibold" th:text="${mensaje}">Operación realizada correctamente.</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+  <div class="alert alert-danger alert-dismissible sm-alert mb-4" role="alert"
+       hidden th:if="${not #strings.isEmpty(error)}" th:hidden="false">
+    <i class="bi bi-exclamation-circle-fill"></i>
+    <div class="fw-semibold" th:text="${error}">Ingresa una talla válida y elige un pie.</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+
+  <div class="row g-4 g-xl-5">
+
+    <aside class="col-lg-4">
+      <form id="formBuscar" class="sm-card sm-card-pad sm-sticky needs-validation" novalidate
+            action="/zapatillas/buscar" th:action="@{/zapatillas/buscar}" method="get">
+        <div class="sm-fieldset-title">1 · ¿Qué zapatilla te sobra?</div>
+        <p class="small text-muted mb-2">Es la del pie que no usas.</p>
+        <div class="row g-2 mb-4" role="radiogroup" aria-label="Pie de la zapatilla que te sobra">
+          <div class="col-6">
+            <label class="sm-option">
+              <input type="radio" class="btn-check" name="pie" id="pieD" value="DERECHO" required checked
+                     th:checked="${param.pie == null or param.pie[0] == 'DERECHO'}">
+              <span class="sm-option-card flex-column text-center gap-1 py-3" style="color:var(--sm-right)">
+                <svg class="sm-shoe" viewBox="0 0 120 56" aria-hidden="true"><use href="#sm-shoe"/></svg>
+                <strong class="text-body small">Pie derecho</strong>
+              </span>
+            </label>
+          </div>
+          <div class="col-6">
+            <label class="sm-option">
+              <input type="radio" class="btn-check" name="pie" id="pieI" value="IZQUIERDO" required
+                     th:checked="${param.pie != null and param.pie[0] == 'IZQUIERDO'}">
+              <span class="sm-option-card flex-column text-center gap-1 py-3" style="color:var(--sm-left)">
+                <svg class="sm-shoe is-left" viewBox="0 0 120 56" aria-hidden="true"><use href="#sm-shoe"/></svg>
+                <strong class="text-body small">Pie izquierdo</strong>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sm-fieldset-title">2 · Tu talla</div>
+        <div class="mb-1">
+          <label for="talla" class="visually-hidden">Talla</label>
+          <div class="input-group sm-stepper">
+            <button class="btn" type="button" data-step="-1" data-target="#talla" aria-label="Bajar media talla"><i class="bi bi-dash-lg"></i></button>
+            <input type="number" class="form-control" id="talla" name="talla" min="30" max="50" step="0.5" required
+                   value="39.0" th:value="${param.talla != null ? param.talla[0] : '39.0'}">
+            <button class="btn" type="button" data-step="1" data-target="#talla" aria-label="Subir media talla"><i class="bi bi-plus-lg"></i></button>
+          </div>
+          <div class="invalid-feedback">Ingresa una talla entre 30 y 50.</div>
+        </div>
+        <button type="button" class="btn btn-link btn-sm p-0 mb-4 text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalTallas">
+          <i class="bi bi-rulers me-1"></i>¿No sabes tu talla?
+        </button>
+
+        <div class="sm-flow mb-4" data-pie-flow aria-live="polite">
+          <div><div class="small text-muted">Te sobra</div><strong class="text-body" data-flow-tienes>Derecho · 39.0</strong></div>
+          <i class="bi bi-arrow-right fs-5"></i>
+          <div><div class="small text-muted">Tu pareja te ofrece</div><strong class="text-body" data-flow-buscamos>Izquierdo · 39.0</strong></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-search me-2"></i>Buscar mi pareja</button>
+      </form>
+    </aside>
+
+    <section class="col-lg-8" id="resultados" aria-live="polite">
+
+      <div class="sm-card sm-empty" hidden th:if="${resultados == null}" th:hidden="false">
+        <div class="sm-icon-bubble mb-3"><i class="bi bi-arrow-left-right"></i></div>
+        <h2 class="h5">Empieza tu búsqueda</h2>
+        <p class="text-muted mb-0">Elige la zapatilla que te sobra y tu talla. Te mostraremos las del pie contrario que publicaron personas de tu misma talla.</p>
+      </div>
+
+      <div id="bloqueResultados" th:if="${resultados != null and not #lists.isEmpty(resultados)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <p class="mb-0">
+            <strong class="fs-5" data-r="total" th:text="${#lists.size(resultados)}">3</strong>
+            parejas posibles · Talla <strong data-r="talla" th:text="${param.talla[0]}">39.0</strong>
+            · Pie <span class="sm-badge is-left" data-r="pie"
+                        th:class="${#strings.equalsIgnoreCase(param.pie[0], 'DERECHO')} ? 'sm-badge is-left' : 'sm-badge is-right'"
+                        th:text="${#strings.equalsIgnoreCase(param.pie[0], 'DERECHO')} ? 'Izquierdo' : 'Derecho'">Izquierdo</span>
+          </p>
+          <div class="d-flex align-items-center gap-2">
+            <label for="orden" class="small text-muted text-nowrap">Ordenar por</label>
+            <select id="orden" class="form-select form-select-sm">
+              <option value="fecha">Más recientes</option>
+              <option value="precio">Menor precio</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row g-3" id="gridResultados">
+          <div class="col-md-6 col-xl-4" th:each="z : ${resultados}"
+               th:with="esPropia=${usuarioActual != null and z.usuario != null and z.usuario.id == usuarioActual.id}"
+               data-resultado data-id="8" data-nombre="New Balance 990v5" data-talla="39.0" data-pie="IZQUIERDO" data-precio="95" data-espera="80.75" data-estado="DISPONIBLE" data-fecha="2026-10-22"
+               th:data-id="${z.id}" th:data-nombre="${z.marca + ' ' + z.modelo}" th:data-talla="${z.talla}" th:data-pie="${z.pie}"
+               th:data-precio="${z.precio}" th:data-espera="${z.precioEspera}" th:data-estado="${z.estado}"
+               th:data-imagen="${z.imagenUrl}"
+               th:data-fecha="${z.fechaPublicacion != null ? #temporals.format(z.fechaPublicacion, 'yyyy-MM-dd HH:mm') : ''}">
+            <article class="sm-card sm-card-hover sm-result">
+              <div class="sm-result-media is-left" th:class="${z.pie == 'IZQUIERDO'} ? 'sm-result-media is-left' : 'sm-result-media is-right'">
+                <span class="sm-badge is-ok"><i class="bi bi-people-fill"></i>Tu pareja</span>
+                <span class="sm-badge bg-white" th:text="|Talla ${z.talla}|">Talla 39.0</span>
+                <img th:if="${not #strings.isEmpty(z.imagenUrl)}" th:src="${z.imagenUrl}" alt="" class="sm-result-image">
+                <svg th:if="${#strings.isEmpty(z.imagenUrl)}" class="sm-shoe is-left" th:class="${z.pie == 'IZQUIERDO'} ? 'sm-shoe is-left' : 'sm-shoe'" viewBox="0 0 120 56" aria-hidden="true"><use href="#sm-shoe"/></svg>
+              </div>
+              <div class="sm-result-body">
+                <div>
+                  <div class="small text-muted fw-bold text-uppercase" th:text="${z.marca}">New Balance</div>
+                  <h3 class="h6 fw-bold mb-0" th:text="${z.modelo}">990v5</h3>
+                </div>
+                <p class="small text-muted mb-0" th:text="${z.descripcion}">Made in USA. Se aplica descuento si esperas tu par.</p>
+                <div class="sm-price-row">
+                  <div>
+                    <div class="sm-price-big" th:text="|S/ ${#numbers.formatDecimal(z.precio, 1, 'COMMA', 2, 'POINT')}|">S/ 95.00</div>
+                    <div class="sm-price-alt"><i class="bi bi-hourglass-split"></i> <span th:text="|S/ ${#numbers.formatDecimal(z.precioEspera, 1, 'COMMA', 2, 'POINT')}|">S/ 80.75</span> si esperas</div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" th:unless="${esPropia}" data-bs-toggle="modal" data-bs-target="#modalModalidad">Elegir</button>
+                  <span class="sm-badge is-coral" th:if="${esPropia}" hidden th:hidden="false">Tu publicación</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="bloqueVacio" class="sm-card sm-empty" hidden
+           th:if="${resultados != null and #lists.isEmpty(resultados)}" th:hidden="false">
+        <div class="sm-icon-bubble is-sun mb-3"><i class="bi bi-hourglass-split"></i></div>
+        <h2 class="h5">Aún no hay una pareja para ti</h2>
+        <p class="text-muted mx-auto mb-4" style="max-width: 46ch;">
+          No hay zapatillas del pie <strong data-r="pie-vacio" th:text="${param.pie != null and param.pie[0] == 'DERECHO' ? 'izquierdo' : 'derecho'}">izquierdo</strong>
+          en talla <strong data-r="talla-vacio" th:text="${param.talla != null ? param.talla[0] : ''}">39.0</strong> disponibles en este momento.
+        </p>
+        <div class="row g-3 text-start justify-content-center mb-4">
+          <div class="col-sm-6 col-xl-5">
+            <div class="d-flex gap-2"><i class="bi bi-arrows-expand text-success"></i><span class="small">Prueba media talla arriba o abajo: el calce varía según la marca.</span></div>
+          </div>
+          <div class="col-sm-6 col-xl-5">
+            <div class="d-flex gap-2"><i class="bi bi-box-seam text-success"></i><span class="small">Publica la zapatilla que te sobra para que tu pareja te encuentre cuando llegue.</span></div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+          <a href="nueva.html" th:href="@{/zapatillas/nueva}" class="btn btn-primary">Publicar la que no uso</a>
+          <a href="lista.html" th:href="@{/zapatillas}" class="btn btn-light">Ver catálogo completo</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal fade" id="modalModalidad" tabindex="-1" aria-labelledby="modalModalidadLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="/zapatillas/adquirir" th:action="@{/zapatillas/adquirir}">
+      <input type="hidden" name="zapatillaId" value="">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title h5 mb-0" id="modalModalidadLabel">¿Cómo quieres comprarla?</h2>
+          <div class="small text-muted"><span data-m="nombre">Zapatilla</span> · <span data-m="detalle"></span></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <fieldset class="d-grid gap-2">
+          <legend class="visually-hidden">Modalidad de adquisición</legend>
+          <label class="sm-option">
+            <input type="radio" class="btn-check" name="modalidad" id="modoInmediata" value="INMEDIATA" checked>
+            <span class="sm-option-card">
+              <span class="sm-icon-bubble is-right flex-shrink-0" style="width:42px;height:42px;font-size:1.1rem"><i class="bi bi-lightning-charge"></i></span>
+              <span><strong class="d-block">Compra inmediata</strong><span class="small text-muted">Te la llevas hoy, sin esperar.</span></span>
+              <span class="sm-mode-price"><strong data-m="precio">S/ 0.00</strong><span class="small text-muted">estándar</span></span>
+            </span>
+          </label>
+          <label class="sm-option">
+            <input type="radio" class="btn-check" name="modalidad" id="modoEspera" value="ESPERA">
+            <span class="sm-option-card">
+              <span class="sm-icon-bubble is-mint flex-shrink-0" style="width:42px;height:42px;font-size:1.1rem"><i class="bi bi-hourglass-split"></i></span>
+              <span><strong class="d-block">Espera de par</strong><span class="small text-muted">Esperas a tu pareja: alguien que necesite el pie contrario.</span></span>
+              <span class="sm-mode-price"><strong data-m="espera" style="color:var(--sm-mint-700)">S/ 0.00</strong><span class="small text-muted">−15 %</span></span>
+            </span>
+          </label>
+          <label class="sm-option">
+            <input type="radio" class="btn-check" name="modalidad" id="modoGarantia" value="GARANTIA">
+            <span class="sm-option-card">
+              <span class="sm-icon-bubble is-sun flex-shrink-0" style="width:42px;height:42px;font-size:1.1rem"><i class="bi bi-shield-check"></i></span>
+              <span><strong class="d-block">Garantía 4 días</strong><span class="small text-muted">Sin match en 4 días, pagas el precio de espera.</span></span>
+              <span class="sm-mode-price"><strong data-m="precio">S/ 0.00</strong><span class="small text-muted">→ <span data-m="espera">S/ 0.00</span></span></span>
+            </span>
+          </label>
+        </fieldset>
+        <div class="d-flex justify-content-between align-items-center mt-4 p-3 rounded-3 sm-tint">
+          <div>
+            <div class="small text-muted">Pagas hoy</div>
+            <div class="fs-4 fw-bold" data-m="hoy">S/ 0.00</div>
+          </div>
+          <i class="bi bi-bag-check fs-3 text-muted"></i>
+        </div>
+        <p class="small text-muted mt-2 mb-0" data-m="nota"></p>
+        <div class="alert alert-info sm-alert small mt-3 mb-0" role="status" hidden
+             th:if="${usuarioActual == null}" th:hidden="false">
+          <i class="bi bi-person-lock"></i>
+          <div>Para confirmar necesitas una cuenta. Al pulsar «Confirmar» te pediremos <a href="../login.html" th:href="@{/login}" class="fw-bold">iniciar sesión</a>.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="modalTallas" tabindex="-1" aria-labelledby="modalTallasLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modalTallasLabel"><i class="bi bi-rulers me-2"></i>Guía rápida de tallas</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Mide cada pie del talón a la punta del dedo más largo y busca tu talla. Si los pies difieren en 4 mm o más, usa una talla distinta para cada uno.</p>
+        <div class="table-responsive rounded-3 border">
+          <table class="table table-sm table-striped sm-table text-center mb-0">
+            <thead><tr><th>Largo del pie</th><th>Talla EU</th></tr></thead>
+            <tbody>
+              <tr><td>23.5 cm</td><td>37.5</td></tr>
+              <tr><td>24.0 cm</td><td>38</td></tr>
+              <tr><td>24.5 cm</td><td>39</td></tr>
+              <tr><td>25.0 cm</td><td>40</td></tr>
+              <tr><td>25.5 cm</td><td>40.5</td></tr>
+              <tr><td>26.0 cm</td><td>41</td></tr>
+              <tr><td>26.5 cm</td><td>42</td></tr>
+              <tr><td>27.0 cm</td><td>43</td></tr>
+              <tr><td>27.5 cm</td><td>43.5</td></tr>
+              <tr><td>28.0 cm</td><td>44</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="form-text mt-2 mb-0">Tabla referencial: la talla exacta puede variar según la marca.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="sm-footer" th:replace="~{fragmentos :: footer}">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="sm-brand text-decoration-none mb-3" href="../inicio.html">
+          <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#E5483D"/><rect x="8" y="7" width="7.5" height="17" rx="3.75" fill="#fff"/><rect x="18.5" y="10" width="7.5" height="17" rx="3.75" fill="#FFD3CC"/></svg>
+          <span>Step<b>Match</b></span>
+        </a>
+        <p class="mb-0" style="max-width: 32ch;">Encuentra la pareja de tu zapatilla. Pensado para quien usa una sola.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Plataforma</h6>
+        <ul>
+          <li><a href="lista.html">Catálogo</a></li>
+          <li><a href="buscar.html">Buscar mi pareja</a></li>
+          <li><a href="nueva.html">Publicar zapatilla</a></li>
+          <li><a href="../registro.html">Crear cuenta</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Ayuda</h6>
+        <ul>
+          <li><a href="../inicio.html#como-funciona">Cómo funciona</a></li>
+          <li><a href="../inicio.html#modalidades">Modalidades</a></li>
+          <li><a href="../inicio.html#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6>Proyecto académico</h6>
+        <p class="mb-2">Marcos de Desarrollo Web · Universidad Tecnológica del Perú</p>
+        <div>
+          <span class="sm-tech">Spring Boot 3.5</span><span class="sm-tech">Thymeleaf</span><span class="sm-tech">Bootstrap 5.3</span><span class="sm-tech">Spring Data JPA</span><span class="sm-tech">MySQL 8.0</span><span class="sm-tech">Bean Validation</span><span class="sm-tech">Spring Security</span><span class="sm-tech">JWT</span>
+        </div>
+      </div>
+    </div>
+    <div class="sm-footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>&copy; 2026 StepMatch · Soriano Vargas, Emanuel</span>
+      <span>Proyecto Final · 2026 — Ciclo 2 Agosto · Lima, Perú</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../static/js/bootstrap.bundle.min.js" th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script src="../../static/js/stepmatch.js" th:src="@{/js/stepmatch.js}"></script>
+</body>
+</html>
