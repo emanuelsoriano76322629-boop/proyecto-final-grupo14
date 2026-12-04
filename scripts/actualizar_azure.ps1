@@ -1,4 +1,4 @@
-# Sube los cambios a GitHub y actualiza StepMatch en Azure con un solo comando.
+﻿# Sube los cambios a GitHub y actualiza StepMatch en Azure con un solo comando.
 # Uso (PowerShell, desde la carpeta del proyecto):
 #   .\scripts\actualizar_azure.ps1 "Describe aquí tu cambio"
 # Requisitos: la llave SSH en $HOME\.ssh\azure_grupo14 y la VM encendida.
